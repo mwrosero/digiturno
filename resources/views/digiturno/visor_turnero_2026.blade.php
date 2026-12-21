@@ -526,9 +526,9 @@
 
         await playSound();
         await delay(1000);
+        $('#turno-pop-alert').addClass('show');
         await llamarPaciente(item);
 
-        $('#turno-pop-alert').addClass('show');
 
         setTimeout(() => {
             $('#turno-pop-alert').removeClass('show');
@@ -540,32 +540,55 @@
         }, 4000);
     }
 
-    async function llamarPaciente(item){
+    async function llamarPaciente(item) {
         console.log(item.turno);
-        let letraTurno = (item.turno.split('-'))[0];
-        let turnoTexto = await numberToWords(item.turno);
-        const textToSpeak = `Turno ${letraTurno} ${turnoTexto}, Módulo ${item.caja}`;
+        const partes = (item.turno || '').split('-');
+        const letraTurno = partes[0] || '';
+        const turnoTexto = await numberToWords(item.turno);
+        const preferencial = letraTurno === 'A' ? 'preferencial ' : '';
+        const moduloTexto = item.caja ? `, Módulo ${item.caja}` : '';
+        const textToSpeak = `Turno ${preferencial}${letraTurno} ${turnoTexto}${moduloTexto}`;
 
-        const voices = window.speechSynthesis.getVoices();
-        const vozPaloma = voices.find(v => v.name.includes('Paloma') && v.lang === 'es-US') 
-                       || voices.find(v => v.name.includes('Paloma'))
-                       || voices.find(v => v.lang === 'es-US');
+        return new Promise((resolve) => {
+            if (!('speechSynthesis' in window)) {
+                resolve();
+                return;
+            }
 
-        const speech = new SpeechSynthesisUtterance(textToSpeak);
-        speech.text = textToSpeak;
-        speech.lang = 'es-US';
-        speech.volume = 1;
-        speech.rate = 1;
+            const speech = new SpeechSynthesisUtterance(textToSpeak);
+            speech.lang = 'es-US';
+            speech.volume = 1;
+            speech.rate = 1;
 
-        if (vozPaloma) {
-            speech.voice = vozPaloma;
-        }
+            const voices = window.speechSynthesis.getVoices();
+            const vozPaloma = voices.find(v => v.name.includes('Paloma') && v.lang === 'es-US')
+                || voices.find(v => v.name.includes('Paloma'))
+                || obtenerMejorVozLatina();
 
-        speech.onend = () => resolve();
-        speech.onerror = () => resolve();
+            if (vozPaloma) {
+                speech.voice = vozPaloma;
+            }
 
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(speech);
+            let settled = false;
+            const done = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(fallbackTimer);
+                resolve();
+            };
+
+            // Respaldo por si el motor TTS no dispara onend en pantallas desatendidas
+            const fallbackTimer = setTimeout(done, 8000);
+
+            speech.onend = done;
+            speech.onerror = (e) => {
+                console.warn('TTS error:', e);
+                done();
+            };
+
+            window.speechSynthesis.cancel();
+            window.speechSynthesis.speak(speech);
+        });
     }
 
     function obtenerMejorVozLatina() {
