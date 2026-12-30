@@ -7,7 +7,8 @@
     if($lineaNegocio == "veris"){
         $playlist = "https://www.youtube.com/embed?listType=playlist&list=PLhHmuSWjQz6qmJVbRViwd3-1taZ0w-5D1&autoplay=1&mute=1&controls=0&loop=1&enablejsapi=1&rel=0&modestbranding=1";
     }else{
-        $playlist = "https://www.youtube.com/embed?listType=playlist&list=PLfkN66gdZWCxJGayEZqbztdldfI42NyvX&autoplay=1&mute=1&controls=0&loop=1&enablejsapi=1&rel=0&modestbranding=1";
+        // $playlist = "https://www.youtube.com/embed?listType=playlist&list=PLfkN66gdZWCxJGayEZqbztdldfI42NyvX&autoplay=1&mute=1&controls=0&loop=1&enablejsapi=1&rel=0&modestbranding=1";
+        $playlist = "https://www.youtube.com/embed?listType=playlist&list=PLfkN66gdZWCzEHEePlXJ9s0Bj0Dde6_VI&autoplay=1&mute=1&controls=0&loop=1&enablejsapi=1&rel=0&modestbranding=1";
     }
     $assetUrl = request()->getHost() === '127.0.0.1' ? url('/') : secure_url('/');
 @endphp
